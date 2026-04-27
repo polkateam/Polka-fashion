@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>POLKA FASHION - Wholesale Stock Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--black:#0a0a0a;--deep:#111111;--dark:#1a1a1a;--card:#1e1e1e;--border:#2a2a2a;--gold:#c9a84c;--gold-light:#e8c97a;--gold-dim:rgba(201,168,76,0.15);--white:#f5f0e8;--white-dim:rgba(245,240,232,0.6);--white-faint:rgba(245,240,232,0.08);--red:#c0392b;--green:#27ae60;--radius:12px;--shadow:0 8px 32px rgba(0,0,0,0.5);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--deep);}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+#loader{position:fixed;inset:0;background:var(--black);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+.loader-logo{font-family:'Cormorant Garamond',serif;font-size:2.5rem;color:var(--gold);letter-spacing:0.3em;animation:pulse 1.5s ease-in-out infinite;}
+.loader-domain{font-size:0.75rem;color:rgba(245,240,232,0.5);letter-spacing:0.2em;margin-top:-10px;}
+.loader-bar{width:200px;height:2px;background:var(--border);border-radius:2px;overflow:hidden;}
+.loader-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:2px;animation:loadfill 1.8s ease-in-out forwards;}
+@keyframes loadfill{from{width:0}to{width:100%}}@keyframes pulse{0%,100%{opacity:0.6}50%{opacity:1}}
+header{position:sticky;top:0;z-index:100;background:rgba(10,10,10,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px;}
+.header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px;}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;}
+.logo-mark{width:38px;height:38px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--black);font-size:1.1rem;}
+.logo-text{display:flex;flex-direction:column;}
+.logo-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--gold);letter-spacing:0.15em;line-height:1;}
+.logo-sub{font-size:0.6rem;letter-spacing:0.15em;color:var(--white-dim);text-transform:uppercase;}
+.header-nav{display:flex;gap:4px;}
+.nav-btn{background:none;border:none;color:var(--white-dim);padding:8px 16px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.85rem;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+.nav-btn:hover,.nav-btn.active{background:var(--gold-dim);color:var(--gold);}
+.header-actions{display:flex;gap:8px;align-items:center;}
+.badge{background:var(--gold);color:var(--black);font-size:0.65rem;padding:2px 7px;border-radius:20px;font-weight:700;}
+.btn{padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-gold{background:var(--gold);color:var(--black);}.btn-gold:hover{background:var(--gold-light);transform:translateY(-1px);}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--white-dim);}.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.btn-green{background:var(--green);color:#fff;}.btn-red{background:var(--red);color:#fff;}
+.btn-sm{padding:5px 12px;font-size:0.78rem;}
+.view{display:none;min-height:calc(100vh - 64px);}.view.active{display:block;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:32px 0;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-light));}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:700;color:var(--gold);}
+.stat-label{font-size:0.78rem;color:var(--white-dim);letter-spacing:0.08em;text-transform:uppercase;margin-top:4px;}
+.stat-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:2rem;opacity:0.08;color:var(--gold);}
+.quick-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:32px;}
+.qa-btn{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 16px;cursor:pointer;text-align:center;transition:all 0.3s;}
+.qa-btn:hover{border-color:var(--gold);background:var(--gold-dim);transform:translateY(-2px);}
+.qa-icon{font-size:1.8rem;color:var(--gold);margin-bottom:8px;}
+.qa-label{font-size:0.8rem;color:var(--white-dim);font-weight:500;}
+.category-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+.pill{padding:6px 18px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--white-dim);cursor:pointer;font-size:0.82rem;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.pill.active,.pill:hover{background:var(--gold);border-color:var(--gold);color:var(--black);font-weight:600;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--gold);}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;}
+.product-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all 0.3s;position:relative;}
+.product-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 12px 40px rgba(201,168,76,0.15);}
+.product-card.sold-out{opacity:0.5;}
+.prod-img-wrap{position:relative;aspect-ratio:3/4;background:var(--deep);overflow:hidden;}
+.prod-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform 0.4s;}
+.product-card:hover .prod-img-wrap img{transform:scale(1.05);}
+.prod-img-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--border);}
+.watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.watermark span{font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(201,168,76,0.2);letter-spacing:0.2em;transform:rotate(-30deg);white-space:nowrap;text-transform:uppercase;}
+.sold-badge{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;font-size:0.65rem;padding:3px 8px;border-radius:4px;font-weight:700;}
+.new-badge{position:absolute;top:8px;left:8px;background:var(--gold);color:var(--black);font-size:0.65rem;padding:3px 8px;border-radius:4px;font-weight:700;}
+.prod-info{padding:12px;}
+.prod-name{font-size:0.88rem;font-weight:600;color:var(--white);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prod-code{font-size:0.72rem;color:var(--white-dim);letter-spacing:0.08em;}
+.prod-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.prod-price{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold);font-weight:700;}
+.prod-cat{font-size:0.65rem;background:var(--gold-dim);color:var(--gold);padding:2px 8px;border-radius:4px;}
+.prod-actions{display:flex;gap:6px;margin-top:10px;}
+.prod-actions button{flex:1;padding:5px;border-radius:6px;border:none;cursor:pointer;font-size:0.72rem;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.act-edit{background:var(--border);color:var(--white-dim);}.act-edit:hover{background:var(--gold);color:var(--black);}
+.act-sold{background:var(--border);color:var(--white-dim);}.act-sold:hover{background:var(--red);color:#fff;}
+.act-del{background:var(--border);color:var(--white-dim);}.act-del:hover{background:#7f1c14;color:#fff;}
+.prod-select{position:absolute;top:8px;left:8px;z-index:2;}
+.prod-select input{width:18px;height:18px;accent-color:var(--gold);cursor:pointer;}
+.empty-state{text-align:center;padding:80px 20px;color:var(--white-dim);}
+.empty-state i{font-size:3rem;color:var(--border);margin-bottom:16px;display:block;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--dark);border:1px solid var(--border);border-radius:16px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;animation:slideUp 0.3s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--dark);z-index:1;}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold);}
+.modal-close{background:none;border:none;color:var(--white-dim);font-size:1.3rem;cursor:pointer;}
+.modal-body{padding:24px;}.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:12px;}
+.drop-zone{border:2px dashed var(--border);border-radius:12px;padding:40px 24px;text-align:center;cursor:pointer;transition:all 0.3s;background:var(--white-faint);}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--gold);background:var(--gold-dim);}
+.drop-zone i{font-size:3rem;color:var(--gold);margin-bottom:12px;display:block;}
+#fileInput{display:none;}
+.upload-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:16px;max-height:180px;overflow-y:auto;}
+.preview-thumb{aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative;background:var(--deep);}
+.preview-thumb img{width:100%;height:100%;object-fit:cover;}
+.rm-thumb{position:absolute;top:2px;right:2px;background:rgba(0,0,0,0.7);border:none;color:#fff;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:0.6rem;display:flex;align-items:center;justify-content:center;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}.form-group.full{grid-column:1/-1;}
+.form-group label{font-size:0.75rem;color:var(--white-dim);letter-spacing:0.06em;text-transform:uppercase;}
+.form-group input,.form-group select,.form-group textarea{background:var(--black);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:0.87rem;transition:border 0.2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--gold);}
+.form-group select option{background:var(--dark);}
+.prog-wrap{margin-top:14px;display:none;}
+.prog-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:2px;transition:width 0.3s;}
+.prog-text{font-size:0.75rem;color:var(--white-dim);margin-top:6px;}
+.catalogue-toolbar{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+.search-box{flex:1;min-width:180px;position:relative;}
+.search-box input{width:100%;background:var(--black);border:1px solid var(--border);border-radius:8px;padding:8px 14px 8px 36px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:0.87rem;}
+.search-box input:focus{outline:none;border-color:var(--gold);}
+.search-box i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--white-dim);font-size:0.82rem;}
+.domain-banner{background:linear-gradient(90deg,var(--gold-dim),rgba(201,168,76,0.06),var(--gold-dim));border:1px solid rgba(201,168,76,0.2);border-radius:8px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:8px;}
+.domain-url{font-family:monospace;font-size:0.9rem;color:var(--gold);font-weight:600;}
+.pdf-preview{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;min-height:350px;}
+.pdf-cat-header{text-align:center;border-bottom:2px solid var(--gold);padding-bottom:18px;margin-bottom:20px;}
+.pdf-cat-header h1{font-family:'Cormorant Garamond',serif;font-size:2.2rem;color:var(--gold);letter-spacing:0.2em;}
+.pdf-domain-tag{font-size:0.75rem;color:var(--gold);background:var(--gold-dim);padding:3px 12px;border-radius:12px;display:inline-block;margin-top:6px;}
+.pdf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;}
+.pdf-item{text-align:center;}
+.pdf-item-img{aspect-ratio:3/4;background:var(--deep);border-radius:8px;overflow:hidden;margin-bottom:6px;}
+.pdf-item-img img{width:100%;height:100%;object-fit:cover;}
+.pdf-item-name{font-size:0.78rem;font-weight:600;}
+.pdf-item-code{font-size:0.68rem;color:var(--white-dim);}
+.pdf-item-price{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:0.95rem;margin-top:3px;}
+.link-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.link-info h3{font-size:0.9rem;font-weight:600;margin-bottom:3px;}
+.link-url{font-size:0.78rem;color:var(--gold);font-family:monospace;}
+.link-actions{display:flex;gap:6px;}
+.customer-header{background:var(--deep);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.customer-logo{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold);letter-spacing:0.2em;}
+.customer-domain{font-size:0.68rem;color:var(--white-dim);letter-spacing:0.1em;margin-top:2px;}
+.customer-grid-wrap{padding:20px;max-width:1200px;margin:0 auto;}
+.customer-cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:20px;}
+.customer-cats::-webkit-scrollbar{height:0;}
+.customer-prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.customer-card{background:var(--card);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all 0.3s;}
+.customer-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(201,168,76,0.2);}
+.customer-card-img{aspect-ratio:3/4;background:var(--deep);position:relative;overflow:hidden;}
+.customer-card-img img{width:100%;height:100%;object-fit:cover;}
+.customer-card-body{padding:9px;}
+.customer-card-name{font-size:0.8rem;font-weight:600;}
+.customer-card-price{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:0.95rem;margin-top:2px;}
+.wa-fab{position:fixed;bottom:24px;right:24px;background:#25D366;color:#fff;width:54px;height:54px;border-radius:50%;border:none;font-size:1.5rem;cursor:pointer;box-shadow:0 4px 20px rgba(37,211,102,0.4);display:flex;align-items:center;justify-content:center;transition:all 0.3s;z-index:200;}
+.wa-fab:hover{transform:scale(1.1);}
+.drawer{position:fixed;inset:0;z-index:500;display:none;}.drawer.open{display:block;}
+.drawer-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.8);}
+.drawer-panel{position:absolute;right:0;top:0;bottom:0;width:100%;max-width:400px;background:var(--dark);border-left:1px solid var(--border);overflow-y:auto;animation:slideIn 0.3s ease;}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.drawer-img{aspect-ratio:3/4;background:var(--deep);position:relative;}
+.drawer-img img{width:100%;height:100%;object-fit:cover;}
+.drawer-body{padding:22px;}
+.drawer-name{font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:var(--white);margin-bottom:4px;}
+.drawer-code{font-size:0.75rem;color:var(--white-dim);letter-spacing:0.1em;margin-bottom:14px;}
+.drawer-price{font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:var(--gold);margin-bottom:14px;}
+.drawer-row{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+.drawer-row span:first-child{font-size:0.73rem;color:var(--white-dim);text-transform:uppercase;letter-spacing:0.08em;width:65px;}
+.drawer-row span:last-child{font-size:0.86rem;color:var(--white);}
+.drawer-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px;}
+.btn-wa{background:#25D366;color:#fff;padding:11px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;transition:all 0.2s;}
+.drawer-close{position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.55);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;z-index:1;}
+.toast-wrap{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;}
+.toast{background:var(--card);border:1px solid var(--border);color:var(--white);padding:9px 18px;border-radius:8px;font-size:0.83rem;animation:toastIn 0.3s ease;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.toast.success{border-color:var(--green);}.toast.error{border-color:var(--red);}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.dash-hero{text-align:center;padding:44px 0 16px;}
+.dash-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);color:var(--gold);margin-bottom:4px;}
+.gold-line{width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto;}
+.domain-pill{font-size:0.8rem;color:var(--gold);background:var(--gold-dim);border:1px solid rgba(201,168,76,0.3);display:inline-block;padding:4px 16px;border-radius:20px;margin-bottom:6px;}
+.fade-in{animation:fadeIn 0.4s ease both;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--dark);border-top:1px solid var(--border);padding:6px 0;z-index:200;}
+.mnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;color:var(--white-dim);font-size:0.6rem;cursor:pointer;padding:5px 0;}
+.mnav-item i{font-size:1.15rem;}
+.mnav-item.active,.mnav-item:hover{color:var(--gold);}
+@media(max-width:768px){.header-nav{display:none;}.mobile-nav{display:flex;}body{padding-bottom:58px;}.form-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div id="loader"><div class="loader-logo">POLKA FASHION</div><div class="loader-domain">polka.co.in</div><div class="loader-bar"><div class="loader-fill"></div></div></div>
+<header><div class="header-inner">
+<a class="logo" href="#"><div class="logo-mark">P</div><div class="logo-text"><span class="logo-name">POLKA FASHION</span><span class="logo-sub">polka.co.in • Wholesale</span></div></a>
+<nav class="header-nav">
+<button class="nav-btn active" onclick="go('dashboard')"><i class="fas fa-th-large"></i> Dashboard</button>
+<button class="nav-btn" onclick="go('catalogue')"><i class="fas fa-layer-group"></i> Stock</button>
+<button class="nav-btn" onclick="go('pdfgen')"><i class="fas fa-file-pdf"></i> PDF</button>
+<button class="nav-btn" onclick="go('sharelinks')"><i class="fas fa-share-alt"></i> Links</button>
+<button class="nav-btn" onclick="go('customerView')"><i class="fas fa-eye"></i> Customer</button>
+</nav>
+<div class="header-actions"><span class="badge" id="totalBadge">0</span><button class="btn btn-gold" onclick="openModal()"><i class="fas fa-plus"></i> Add Stock</button></div>
+</div></header>
+<nav class="mobile-nav">
+<button class="mnav-item active" onclick="go('dashboard');mAct(this)"><i class="fas fa-home"></i>Home</button>
+<button class="mnav-item" onclick="go('catalogue');mAct(this)"><i class="fas fa-boxes"></i>Stock</button>
+<button class="mnav-item" onclick="openModal()"><i class="fas fa-plus-circle"></i>Add</button>
+<button class="mnav-item" onclick="go('pdfgen');mAct(this)"><i class="fas fa-file-pdf"></i>PDF</button>
+<button class="mnav-item" onclick="go('customerView');mAct(this)"><i class="fas fa-eye"></i>View</button>
+</nav>
+
+<div id="dashboard" class="view active"><div style="padding:28px 20px;max-width:1400px;margin:0 auto;">
+<div class="dash-hero"><h1>Stock Dashboard</h1><div class="gold-line"></div><div class="domain-pill"><i class="fas fa-globe"></i> polka.co.in</div><p style="color:var(--white-dim);font-size:0.88rem;margin-top:8px;">Mumbai Wholesale — Manage, Share &amp; Sell Smarter</p></div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-num" id="s-total">0</div><div class="stat-label">Total Products</div><i class="fas fa-box stat-icon"></i></div>
+<div class="stat-card"><div class="stat-num" id="s-avail">0</div><div class="stat-label">In Stock</div><i class="fas fa-check-circle stat-icon"></i></div>
+<div class="stat-card"><div class="stat-num" id="s-sold">0</div><div class="stat-label">Sold Out</div><i class="fas fa-times-circle stat-icon"></i></div>
+<div class="stat-card"><div class="stat-num" id="s-cats">0</div><div class="stat-label">Categories</div><i class="fas fa-tags stat-icon"></i></div>
+<div class="stat-card"><div class="stat-num" id="s-new">0</div><div class="stat-label">New Arrivals</div><i class="fas fa-star stat-icon"></i></div>
+</div>
+<div class="quick-actions">
+<div class="qa-btn" onclick="openModal()"><div class="qa-icon"><i class="fas fa-cloud-upload-alt"></i></div><div class="qa-label">Upload Stock</div></div>
+<div class="qa-btn" onclick="go('pdfgen')"><div class="qa-icon"><i class="fas fa-file-pdf"></i></div><div class="qa-label">Generate PDF</div></div>
+<div class="qa-btn" onclick="waShare()"><div class="qa-icon"><i class="fab fa-whatsapp"></i></div><div class="qa-label">Share Stock</div></div>
+<div class="qa-btn" onclick="go('sharelinks')"><div class="qa-icon"><i class="fas fa-link"></i></div><div class="qa-label">Share Links</div></div>
+<div class="qa-btn" onclick="resetAll()"><div class="qa-icon"><i class="fas fa-sync-alt"></i></div><div class="qa-label">Reset Stock</div></div>
+<div class="qa-btn" onclick="go('customerView')"><div class="qa-icon"><i class="fas fa-mobile-alt"></i></div><div class="qa-label">Customer View</div></div>
+</div>
+<div class="section-header"><span class="section-title">Recent Stock</span><button class="btn btn-outline btn-sm" onclick="go('catalogue')">View All <i class="fas fa-arrow-right"></i></button></div>
+<div class="category-pills" id="dashPills"></div>
+<div class="product-grid" id="dashGrid"></div>
+</div></div>
+
+<div id="catalogue" class="view"><div style="padding:20px;max-width:1400px;margin:0 auto;">
+<div class="domain-banner"><span style="font-size:0.8rem;color:var(--white-dim);">Your stock catalogue</span><span class="domain-url"><i class="fas fa-globe"></i> polka.co.in/stock</span><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="copy('polka.co.in/stock')"><i class="fas fa-copy"></i></button><button class="btn btn-green btn-sm" onclick="waShareLink('Full Stock','polka.co.in/stock')"><i class="fab fa-whatsapp"></i></button></div></div>
+<div class="catalogue-toolbar"><div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search name, code, category..." oninput="renderCatGrid()"></div><div class="category-pills" id="catPills" style="margin:0;flex:1;"></div><span style="font-size:0.8rem;color:var(--white-dim);"><strong id="selCount" style="color:var(--gold);">0</strong> selected</span><button class="btn btn-gold btn-sm" onclick="pdfFromSel()"><i class="fas fa-file-pdf"></i> PDF</button><button class="btn btn-outline btn-sm" onclick="selAll()"><i class="fas fa-check-square"></i></button><button class="btn btn-outline btn-sm" onclick="selNone()"><i class="fas fa-square"></i></button></div>
+<div class="product-grid" id="catGrid"></div>
+</div></div>
+
+<div id="pdfgen" class="view"><div style="padding:20px;max-width:940px;margin:0 auto;">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+<div><h2 style="font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:var(--gold);">PDF Catalogue</h2><p style="color:var(--white-dim);font-size:0.83rem;margin-top:3px;">Branded with <strong style="color:var(--gold);">polka.co.in</strong></p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;"><select id="pdfCat" onchange="renderPdfPrev()" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:0.84rem;"><option value="all">All Categories</option></select><button class="btn btn-gold" onclick="dlPDF()"><i class="fas fa-download"></i> Download</button><button class="btn btn-green" onclick="waShare()"><i class="fab fa-whatsapp"></i></button></div>
+</div>
+<div class="pdf-preview"><div class="pdf-cat-header"><h1>POLKA FASHION</h1><div class="pdf-domain-tag"><i class="fas fa-globe"></i> polka.co.in</div><p style="color:var(--white-dim);font-size:0.76rem;margin-top:6px;">WHOLESALE CATALOGUE • MUMBAI</p><p style="font-size:0.73rem;color:var(--white-dim);margin-top:3px;" id="pdfDate"></p></div><div class="pdf-grid" id="pdfGrid"></div></div>
+</div></div>
+
+<div id="sharelinks" class="view"><div style="padding:20px;max-width:880px;margin:0 auto;">
+<div style="margin-bottom:14px;"><h2 style="font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:var(--gold);">Share Links</h2><p style="color:var(--white-dim);font-size:0.83rem;margin-top:3px;">All links use <strong style="color:var(--gold);">polka.co.in</strong></p></div>
+<div class="domain-banner" style="margin-bottom:16px;"><span style="font-size:0.8rem;color:var(--white-dim);">Your domain</span><span class="domain-url"><i class="fas fa-globe"></i> polka.co.in</span><button class="btn btn-outline btn-sm" onclick="copy('polka.co.in')"><i class="fas fa-copy"></i> Copy</button></div>
+<div id="linksWrap"></div>
+<div style="margin-top:20px;padding:18px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);"><h3 style="color:var(--gold);margin-bottom:10px;font-size:0.95rem;"><i class="fas fa-plus-circle" style="margin-right:5px;"></i>New Link</h3><div style="display:flex;gap:8px;flex-wrap:wrap;"><input type="text" id="newLinkName" placeholder="Link name..." style="flex:1;background:var(--black);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:0.86rem;min-width:130px;"><select id="newLinkCat" style="background:var(--black);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:0.86rem;"><option value="all">All Products</option></select><button class="btn btn-gold" onclick="createLink()"><i class="fas fa-plus"></i> Create</button></div></div>
+</div></div>
+
+<div id="customerView" class="view">
+<div class="customer-header"><div><div class="customer-logo">✶ POLKA FASHION ✶</div><div class="customer-domain"><i class="fas fa-globe" style="margin-right:3px;font-size:0.63rem;"></i>polka.co.in</div></div><div style="display:flex;gap:6px;align-items:center;"><span style="font-size:0.76rem;color:var(--white-dim);">Mumbai Wholesale</span><button class="btn btn-gold btn-sm" onclick="go('pdfgen')"><i class="fas fa-file-pdf"></i></button></div></div>
+<div class="customer-grid-wrap"><div class="customer-cats" id="custCats"></div><div class="customer-prod-grid" id="custGrid"></div></div>
+<button class="wa-fab" onclick="waShare()"><i class="fab fa-whatsapp"></i></button>
+</div>
+
+<div class="modal-overlay" id="modal">
+<div class="modal">
+<div class="modal-header"><span class="modal-title"><i class="fas fa-cloud-upload-alt" style="color:var(--gold);margin-right:8px;"></i>Upload Products</span><button class="modal-close" onclick="closeModal()">&#10005;</button></div>
+<div class="modal-body">
+<div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="dOver(event)" ondragleave="dLeave()" ondrop="dDrop(event)"><i class="fas fa-images"></i><p>Drop product photos or click to browse</p><small style="color:var(--white-dim);opacity:0.5;">100+ images at once • Auto compressed</small></div>
+<input type="file" id="fileInput" multiple accept="image/*" onchange="handleFiles(event)">
+<div class="upload-preview" id="upPrev"></div>
+<div class="prog-wrap" id="progWrap"><div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div><div class="prog-text" id="progText"></div></div>
+<div class="form-grid">
+<div class="form-group"><label>Product Name *</label><input type="text" id="u_name" placeholder="e.g. Floral Midi Dress"></div>
+<div class="form-group"><label>Product Code *</label><input type="text" id="u_code" placeholder="e.g. PF-001"></div>
+<div class="form-group"><label>Category *</label><select id="u_cat"><option value="">Select</option><option>Tops</option><option>Midi</option><option>Dress</option><option>Co-ord Set</option><option>Jeans</option><option>Kurti</option><option>New Arrivals</option><option>Today's Stock</option><option>Western</option><option>Ethnic</option></select></div>
+<div class="form-group"><label>Price (Rs.) *</label><input type="number" id="u_price" placeholder="e.g. 599"></div>
+<div class="form-group"><label>Size</label><input type="text" id="u_size" placeholder="S,M,L,XL / Free Size"></div>
+<div class="form-group"><label>Color</label><input type="text" id="u_color" placeholder="e.g. Red, Blue"></div>
+<div class="form-group"><label>Quantity</label><input type="number" id="u_qty" placeholder="e.g. 50"></div>
+<div class="form-group"><label>Status</label><select id="u_status"><option value="available">In Stock</option><option value="soldout">Sold Out</option><option value="new">New Arrival</option></select></div>
+<div class="form-group full"><label>Description</label><textarea id="u_desc" rows="2" placeholder="Fabric, style..."></textarea></div>
+</div></div>
+<div class="modal-footer"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-gold" onclick="saveProd()"><i class="fas fa-save"></i> Save</button></div>
+</div></div>
+
+<div class="drawer" id="drawer"><div class="drawer-backdrop" onclick="closeDrawer()"></div><div class="drawer-panel"><button class="drawer-close" onclick="closeDrawer()">&#10005;</button><div class="drawer-img"><img id="dImg" src="" alt=""></div><div class="drawer-body"><div class="drawer-name" id="dName"></div><div class="drawer-code" id="dCode"></div><div class="drawer-price" id="dPrice"></div><div class="drawer-row"><span>Category</span><span id="dCat"></span></div><div class="drawer-row"><span>Size</span><span id="dSize"></span></div><div class="drawer-row"><span>Color</span><span id="dColor"></span></div><div style="margin-top:10px;padding:9px;background:var(--gold-dim);border-radius:8px;font-size:0.73rem;color:var(--gold);text-align:center;"><i class="fas fa-globe" style="margin-right:4px;"></i>polka.co.in</div><div class="drawer-cta"><button class="btn-wa" onclick="waOrder()"><i class="fab fa-whatsapp"></i> Order Now</button><button class="btn btn-outline" onclick="toast('Call: +91 98765 43210','success')"><i class="fas fa-phone"></i> Inquire</button></div></div></div></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const D='polka.co.in',WA='919876543210';
+let P=JSON.parse(localStorage.getItem('pf_p')||'[]');
+let L=JSON.parse(localStorage.getItem('pf_l')||'[]');
+let imgs=[],sel=new Set(),catF='all',curP=null;
+
+window.onload=()=>{
+  setTimeout(()=>{const l=document.getElementById('loader');l.style.opacity='0';setTimeout(()=>l.style.display='none',400);},1800);
+  document.getElementById('pdfDate').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  if(!P.length)demo();
+  renderAll();
+};
+function demo(){const d=[{name:'Floral Midi Dress',code:'PF-001',cat:'Midi',price:799,size:'S-XL',color:'Pink',status:'new'},{name:'Cotton Crop Top',code:'PF-002',cat:'Tops',price:349,size:'Free',color:'White',status:'available'},{name:'Denim Jeans',code:'PF-003',cat:'Jeans',price:999,size:'28-36',color:'Blue',status:'available'},{name:'Ethnic Kurti',code:'PF-004',cat:'Kurti',price:599,size:'S-XXL',color:'Red',status:'soldout'},{name:'Co-ord Set',code:'PF-005',cat:'Co-ord Set',price:1299,size:'M-XL',color:'Beige',status:'new'},{name:'Wrap Dress',code:'PF-006',cat:'Dress',price:899,size:'Free',color:'Green',status:'available'}];d.forEach((x,i)=>{x.id=Date.now()+i;x.img='';x.qty=20;x.desc='';x.created=new Date().toISOString();P.push(x);});sv();}
+function sv(){localStorage.setItem('pf_p',JSON.stringify(P));localStorage.setItem('pf_l',JSON.stringify(L));}
+function renderAll(){updStats();updBadge();renderDash();populateDDs();}
+function updStats(){document.getElementById('s-total').textContent=P.length;document.getElementById('s-avail').textContent=P.filter(p=>p.status!=='soldout').length;document.getElementById('s-sold').textContent=P.filter(p=>p.status==='soldout').length;document.getElementById('s-cats').textContent=[...new Set(P.map(p=>p.cat))].length;document.getElementById('s-new').textContent=P.filter(p=>p.status==='new').length;}
+function updBadge(){document.getElementById('totalBadge').textContent=P.filter(p=>p.status!=='soldout').length;}
+function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));const m={dashboard:0,catalogue:1,pdfgen:2,sharelinks:3,customerView:4};const b=document.querySelectorAll('.nav-btn');if(b[m[id]])b[m[id]].classList.add('active');if(id==='dashboard')renderDash();if(id==='catalogue')renderCat();if(id==='pdfgen')renderPdfPrev();if(id==='sharelinks')renderLinks();if(id==='customerView')renderCust();}
+function mAct(el){document.querySelectorAll('.mnav-item').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+function mkPills(wrapId,onClickFn){const cats=['All',...new Set(P.map(p=>p.cat))];const w=document.getElementById(wrapId);if(w)w.innerHTML=cats.map(c=>`<button class="pill ${(c==='All'&&catF==='all')||(c===catF)?'active':''}" onclick="${onClickFn}('${c}')">${c}</button>`).join('');}
+function setCat(c){catF=c==='All'?'all':c;}
+function renderDash(){updStats();updBadge();mkPills('dashPills','dashCat');renderDashGrid();}
+function dashCat(c){setCat(c);mkPills('dashPills','dashCat');renderDashGrid();}
+function renderDashGrid(){const g=document.getElementById('dashGrid');let l=catF==='all'?P:P.filter(p=>p.cat===catF);l=l.slice(0,12);g.innerHTML=l.length?l.map(p=>card(p)).join(''):'<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-box-open"></i><p>No products yet. Click Add Stock!</p></div>';}
+function card(p){const img=p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy">`:`<div class="prod-img-placeholder"><i class="fas fa-tshirt" style="font-size:2.5rem;opacity:0.2;"></i><small style="opacity:0.4;font-size:0.68rem;">${p.code}</small></div>`;return `<div class="product-card ${p.status==='soldout'?'sold-out':''} fade-in" id="pc_${p.id}"><div class="prod-select"><input type="checkbox" onchange="togSel(${p.id},this)"></div><div class="prod-img-wrap">${img}<div class="watermark"><span>polka.co.in</span></div>${p.status==='soldout'?'<div class="sold-badge">SOLD OUT</div>':''}${p.status==='new'?'<div class="new-badge">NEW</div>':''}</div><div class="prod-info"><div class="prod-name" title="${p.name}">${p.name}</div><div class="prod-code">${p.code}</div><div class="prod-meta"><span class="prod-price">Rs.${Number(p.price).toLocaleString('en-IN')}</span><span class="prod-cat">${p.cat}</span></div><div class="prod-actions"><button class="act-edit" onclick="editP(${p.id})"><i class="fas fa-pen"></i></button><button class="act-sold" onclick="togSold(${p.id})">${p.status==='soldout'?'<i class=\"fas fa-check\"></i>':'<i class=\"fas fa-ban\"></i>'}</button><button class="act-del" onclick="delP(${p.id})"><i class="fas fa-trash"></i></button></div></div></div>`;}
+function renderCat(){mkPills('catPills','catCat');renderCatGrid();}
+function catCat(c){setCat(c);mkPills('catPills','catCat');renderCatGrid();}
+function renderCatGrid(){const q=(document.getElementById('searchInput')||{}).value||'';let l=P;if(catF!=='all')l=l.filter(p=>p.cat===catF);if(q)l=l.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||p.code.toLowerCase().includes(q.toLowerCase())||p.cat.toLowerCase().includes(q.toLowerCase()));const g=document.getElementById('catGrid');g.innerHTML=l.length?l.map(p=>card(p)).join(''):'<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-search"></i><p>No products found.</p></div>';updSelCount();}
+function togSel(id,cb){if(cb.checked)sel.add(id);else sel.delete(id);updSelCount();}
+function updSelCount(){const e=document.getElementById('selCount');if(e)e.textContent=sel.size;}
+function selAll(){P.forEach(p=>{if(p.status!=='soldout')sel.add(p.id);});document.querySelectorAll('.prod-select input').forEach(cb=>{const id=parseInt(cb.closest('.product-card').id.replace('pc_',''));const p=P.find(x=>x.id===id);if(p&&p.status!=='soldout')cb.checked=true;});updSelCount();toast('All selected','success');}
+function selNone(){sel.clear();document.querySelectorAll('.prod-select input').forEach(cb=>cb.checked=false);updSelCount();}
+function pdfFromSel(){if(!sel.size){toast('Select products first','error');return;}go('pdfgen');setTimeout(dlPDF,400);}
+function renderPdfPrev(){const s=document.getElementById('pdfCat');const cats=['all',...new Set(P.map(p=>p.cat))];s.innerHTML=cats.map(c=>`<option value="${c}">${c==='all'?'All Categories':c}</option>`).join('');updPdfGrid();}
+function updPdfGrid(){const cat=document.getElementById('pdfCat').value;let l=P.filter(p=>p.status!=='soldout');if(cat!=='all')l=l.filter(p=>p.cat===cat);if(sel.size)l=l.filter(p=>sel.has(p.id));const g=document.getElementById('pdfGrid');g.innerHTML=l.length?l.map(p=>`<div class="pdf-item"><div class="pdf-item-img">${p.img?`<img src="${p.img}" loading="lazy">`:'<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--deep);color:var(--border);"><i class=\"fas fa-tshirt\" style=\"font-size:1.8rem;\"></i></div>'}</div><div class="pdf-item-name">${p.name}</div><div class="pdf-item-code">${p.code}</div><div class="pdf-item-price">Rs.${Number(p.price).toLocaleString('en-IN')}</div></div>`).join(''):'<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-box-open"></i><p>No products.</p></div>';}
+function renderPdfPrev(){const s=document.getElementById('pdfCat');const cats=['all',...new Set(P.map(p=>p.cat))];s.innerHTML=cats.map(c=>`<option value="${c}">${c==='all'?'All Categories':c}</option>`).join('');updPdfGrid();}
+function dlPDF(){const cat=document.getElementById('pdfCat').value;let l=P.filter(p=>p.status!=='soldout');if(cat!=='all')l=l.filter(p=>p.cat===cat);if(sel.size)l=l.filter(p=>sel.has(p.id));if(!l.length){toast('No products!','error');return;}const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=210,H=297;doc.setFillColor(10,10,10);doc.rect(0,0,W,H,'F');doc.setDrawColor(201,168,76);doc.setLineWidth(0.5);doc.rect(8,8,W-16,H-16,'S');doc.setFontSize(34);doc.setTextColor(201,168,76);doc.setFont('helvetica','bold');doc.text('POLKA FASHION',W/2,75,{align:'center'});doc.setFontSize(9);doc.setTextColor(180,180,160);doc.setFont('helvetica','normal');doc.text('WHOLESALE CATALOGUE - MUMBAI',W/2,87,{align:'center'});doc.line(50,92,W-50,92);doc.setTextColor(201,168,76);doc.text(D,W/2,100,{align:'center'});doc.setTextColor(140,130,110);doc.text('Category: '+(cat==='all'?'All':cat),W/2,110,{align:'center'});doc.text('Date: '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),W/2,118,{align:'center'});doc.text('Items: '+l.length,W/2,126,{align:'center'});const cols=3,rows=4,pX=10,pY=15,cW=(W-pX*2)/cols,cH=(H-pY*2)/rows;let c=0,r=0;l.forEach((p,i)=>{if(c===0&&r===0){if(i>0)doc.addPage();doc.setFillColor(10,10,10);doc.rect(0,0,W,H,'F');}const x=pX+c*cW,y=pY+r*cH;doc.setFillColor(26,26,26);doc.roundedRect(x+1,y+1,cW-2,cH-2,2,2,'F');doc.setDrawColor(42,42,42);doc.roundedRect(x+1,y+1,cW-2,cH-2,2,2,'S');doc.setFillColor(17,17,17);doc.rect(x+3,y+3,cW-6,cH-22,'F');doc.setTextColor(60,60,60);doc.setFontSize(7);doc.text(p.code,x+cW/2,y+cH/2,{align:'center'});const iY=y+cH-18;doc.setTextColor(245,240,232);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.text(p.name.length>22?p.name.substring(0,22)+'...':p.name,x+cW/2,iY,{align:'center'});doc.setFont('helvetica','normal');doc.setTextColor(150,140,120);doc.setFontSize(6);doc.text(p.code,x+cW/2,iY+5,{align:'center'});doc.setTextColor(201,168,76);doc.setFontSize(8);doc.text('Rs.'+Number(p.price).toLocaleString('en-IN'),x+cW/2,iY+11,{align:'center'});c++;if(c>=cols){c=0;r++;}if(r>=rows){c=0;r=0;}});doc.setTextColor(80,70,50);doc.setFontSize(7);doc.text('POLKA FASHION - '+D,W/2,H-6,{align:'center'});doc.save('Polka-Catalogue-'+new Date().toISOString().slice(0,10)+'.pdf');toast('PDF downloaded!','success');}
+function populateDDs(){const cats=[...new Set(P.map(p=>p.cat))];const nl=document.getElementById('newLinkCat');if(nl)nl.innerHTML='<option value="all">All Products</option>'+cats.map(c=>`<option>${c}</option>`).join('');}
+function renderLinks(){if(!L.length){L=[{id:1,name:"Today's Stock",slug:'today-stock',cat:'all',views:42},{id:2,name:'New Arrivals',slug:'new-arrivals',cat:'New Arrivals',views:128},{id:3,name:'Tops Collection',slug:'tops-stock',cat:'Tops',views:67}];sv();}populateDDs();document.getElementById('linksWrap').innerHTML=L.map(l=>`<div class="link-card"><div class="link-info"><h3>${l.name}</h3><div class="link-url"><i class="fas fa-globe" style="font-size:0.68rem;margin-right:3px;"></i>${D}/${l.slug}</div><div style="display:flex;gap:14px;font-size:0.76rem;color:var(--white-dim);margin-top:5px;"><span><i class="fas fa-eye" style="color:var(--gold);margin-right:3px;"></i>${l.views}</span><span><i class="fas fa-tag" style="color:var(--gold);margin-right:3px;"></i>${l.cat==='all'?'All':l.cat}</span></div></div><div class="link-actions"><button class="btn btn-outline btn-sm" onclick="copy('${D}/${l.slug}')"><i class="fas fa-copy"></i></button><button class="btn btn-green btn-sm" onclick="waShareLink('${l.name}','${D}/${l.slug}')"><i class="fab fa-whatsapp"></i></button><button class="btn btn-red btn-sm" onclick="delLink(${l.id})"><i class="fas fa-trash"></i></button></div></div>`).join('');}
+function createLink(){const n=document.getElementById('newLinkName').value.trim();const cat=document.getElementById('newLinkCat').value;if(!n){toast('Enter a name','error');return;}const slug=n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');L.push({id:Date.now(),name:n,slug,cat,views:0});sv();document.getElementById('newLinkName').value='';renderLinks();toast('Link: '+D+'/'+slug,'success');}
+function copy(url){navigator.clipboard.writeText(url).catch(()=>{});toast('Copied: '+url,'success');}
+function waShareLink(name,url){window.open('https://wa.me/?text='+encodeURIComponent('🌟 *POLKA FASHION* — '+name+'
+
+📲 '+url+'
+
+💫 Mumbai Wholesale • '+D));}
+function delLink(id){L=L.filter(l=>l.id!==id);sv();renderLinks();toast('Deleted');}
+function renderCust(){const cats=['All',...new Set(P.filter(p=>p.status!=='soldout').map(p=>p.cat))];document.getElementById('custCats').innerHTML=cats.map(c=>`<button class="pill ${c==='All'?'active':''}" onclick="custCat('${c}',this)">${c}</button>`).join('');renderCustGrid('All');}
+function custCat(cat,btn){document.querySelectorAll('#custCats .pill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderCustGrid(cat);}
+function renderCustGrid(cat){let l=P.filter(p=>p.status!=='soldout');if(cat!=='All')l=l.filter(p=>p.cat===cat);const g=document.getElementById('custGrid');g.innerHTML=l.length?l.map(p=>`<div class="customer-card" onclick="openDrawer(${p.id})"><div class="customer-card-img">${p.img?`<img src="${p.img}" loading="lazy">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--deep);color:var(--border);flex-direction:column;gap:5px;"><i class=\"fas fa-tshirt\" style=\"font-size:1.8rem;\"></i><small style=\"font-size:0.62rem;\">${p.code}</small></div>`}<div class="watermark"><span>polka.co.in</span></div>${p.status==='new'?'<div class=\"new-badge\">NEW</div>':''}</div><div class="customer-card-body"><div class="customer-card-name">${p.name}</div><div class="customer-card-price">Rs.${Number(p.price).toLocaleString('en-IN')}</div></div></div>`).join(''):'<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-box-open"></i><p>No stock.</p></div>';}
+function openDrawer(id){const p=P.find(x=>x.id===id);if(!p)return;curP=p;const di=document.getElementById('dImg');di.src=p.img||'';di.style.display=p.img?'block':'none';document.getElementById('dName').textContent=p.name;document.getElementById('dCode').textContent='Code: '+p.code;document.getElementById('dPrice').textContent='Rs.'+Number(p.price).toLocaleString('en-IN');document.getElementById('dCat').textContent=p.cat;document.getElementById('dSize').textContent=p.size||'—';document.getElementById('dColor').textContent=p.color||'—';document.getElementById('drawer').classList.add('open');}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');}
+function waOrder(){if(!curP)return;const p=curP;window.open('https://wa.me/'+WA+'?text='+encodeURIComponent('🛍️ *Order - POLKA FASHION*
+🔗 '+D+'
+
+Product: *'+p.name+'*
+Code: '+p.code+'
+Price: Rs.'+Number(p.price).toLocaleString('en-IN')+'
+Category: '+p.cat+'
+Size: '+(p.size||'—')+'
+Color: '+(p.color||'—')+'
+
+Please confirm availability!'));}
+function openModal(){document.getElementById('modal').classList.add('open');imgs=[];renderPrev();}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function dOver(e){e.preventDefault();document.getElementById('dropZone').classList.add('drag-over');}
+function dLeave(){document.getElementById('dropZone').classList.remove('drag-over');}
+function dDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag-over');procFiles(Array.from(e.dataTransfer.files));}
+function handleFiles(e){procFiles(Array.from(e.target.files));}
+function procFiles(files){const f=files.filter(x=>x.type.startsWith('image/'));if(!f.length){toast('Select images only','error');return;}const w=document.getElementById('progWrap');w.style.display='block';let done=0;f.forEach(file=>{const r=new FileReader();r.onload=e=>{compress(e.target.result,800,0.75,c=>{imgs.push(c);done++;const pct=Math.round(done/f.length*100);document.getElementById('progFill').style.width=pct+'%';document.getElementById('progText').textContent='Processed '+done+' of '+f.length;if(done===f.length){renderPrev();setTimeout(()=>w.style.display='none',700);}});};r.readAsDataURL(file);});toast('Processing '+f.length+' images...','success');}
+function compress(src,mW,q,cb){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');let w=img.width,h=img.height;if(w>mW){h=Math.round(h*mW/w);w=mW;}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',q));};img.src=src;}
+function renderPrev(){document.getElementById('upPrev').innerHTML=imgs.map((img,i)=>`<div class="preview-thumb"><img src="${img}"><button class="rm-thumb" onclick="rmImg(${i})">&#10005;</button></div>`).join('');}
+function rmImg(i){imgs.splice(i,1);renderPrev();}
+function saveProd(){const n=document.getElementById('u_name').value.trim();const c=document.getElementById('u_code').value.trim();const cat=document.getElementById('u_cat').value;const pr=document.getElementById('u_price').value;if(!n||!c||!cat||!pr){toast('Fill required fields','error');return;}const base={name:n,code:c,cat,price:Number(pr),size:document.getElementById('u_size').value,color:document.getElementById('u_color').value,qty:Number(document.getElementById('u_qty').value)||0,status:document.getElementById('u_status').value,desc:document.getElementById('u_desc').value,created:new Date().toISOString()};if(imgs.length)imgs.forEach((img,i)=>P.push({...base,id:Date.now()+i,code:i===0?c:c+'-'+(i+1),img}));else P.push({...base,id:Date.now(),img:''});sv();closeModal();renderAll();if(document.getElementById('catalogue').classList.contains('active'))renderCat();populateDDs();toast((imgs.length||1)+' product(s) added!','success');['u_name','u_code','u_price','u_size','u_color','u_qty','u_desc'].forEach(id=>document.getElementById(id).value='');document.getElementById('u_cat').value='';imgs=[];}
+function editP(id){const p=P.find(x=>x.id===id);if(!p)return;openModal();setTimeout(()=>{document.getElementById('u_name').value=p.name;document.getElementById('u_code').value=p.code;document.getElementById('u_cat').value=p.cat;document.getElementById('u_price').value=p.price;document.getElementById('u_size').value=p.size||'';document.getElementById('u_color').value=p.color||'';document.getElementById('u_qty').value=p.qty||'';document.getElementById('u_status').value=p.status;document.getElementById('u_desc').value=p.desc||'';if(p.img){imgs=[p.img];renderPrev();}},100);}
+function togSold(id){const p=P.find(x=>x.id===id);if(!p)return;p.status=p.status==='soldout'?'available':'soldout';sv();renderAll();if(document.getElementById('catalogue').classList.contains('active'))renderCat();toast(p.name+': '+(p.status==='soldout'?'Sold Out':'Available'));updBadge();}
+function delP(id){if(!confirm('Delete?'))return;P=P.filter(p=>p.id!==id);sel.delete(id);sv();renderAll();if(document.getElementById('catalogue').classList.contains('active'))renderCat();toast('Deleted');}
+function resetAll(){P.forEach(p=>{if(p.status==='soldout')p.status='available';});sv();renderAll();toast('All available','success');}
+function waShare(){const a=P.filter(p=>p.status!=='soldout').length;const cats=[...new Set(P.filter(p=>p.status!=='soldout').map(p=>p.cat))].join(', ');window.open('https://wa.me/?text='+encodeURIComponent('✨ *POLKA FASHION - Latest Stock*
+
+📦 Available: '+a+'
+🏷️ Categories: '+cats+'
+
+📲 '+D+'/today-stock
+
+💫 Mumbai Wholesale • '+D));}
+function toast(msg,type=''){const c=document.getElementById('toastWrap');const el=document.createElement('div');el.className='toast '+type;el.innerHTML=(type==='success'?'<i class="fas fa-check-circle" style="color:var(--green);"></i>':type==='error'?'<i class="fas fa-exclamation-circle" style="color:var(--red);"></i>':'<i class="fas fa-info-circle" style="color:var(--gold);"></i>')+' '+msg;c.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity 0.3s';setTimeout(()=>el.remove(),300);},3000);}
+</script>
+</body>
+</html>
